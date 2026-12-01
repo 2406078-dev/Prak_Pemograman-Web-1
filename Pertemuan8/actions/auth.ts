@@ -12,19 +12,19 @@ export async function registerAction(prevState: {error: string} | null, formData
     const password = formData.get("password") as string
 
     if (!name || !email || !password) {
-        return { error: "Eusian atuhh manggg!!" 
+        return { error: "Nama, email, dan kata sandi wajib diisi." 
 
         }
     }
 
     if (password.length < 6) {
-        return { error: "Password na kurang panjangg manggg!!" 
+        return { error: "Kata sandi harus terdiri dari minimal 6 karakter." 
 
         }
     }
 
     if (!email.includes("@")) {
-        return { error: "Email na henteu Validd manggg!!" 
+        return { error: "Format email tidak valid." 
 
         }
 
@@ -32,7 +32,7 @@ export async function registerAction(prevState: {error: string} | null, formData
 
     const existUser = await prisma.user.findUnique({where: {email}})
     if (existUser) {
-        return { error: "Email teu kapanggih manggg!!"}
+        return { error: "Email sudah terdaftar. Silakan gunakan email lain."}
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
@@ -55,30 +55,30 @@ export async function loginAction(prevState: {error: string} | null, formData: F
     const password = formData.get("password") as string
 
     if (!email || !password) {
-        return { error: "Eusian atuh manggg!!" 
+        return { error: "Email dan kata sandi wajib diisi." 
         }
     }
 
     if (password.length < 6) {
-        return { error: "Password na kurang panjangg manggg!!" 
+        return { error: "Kata sandi harus terdiri dari minimal 6 karakter." 
         }
     }
 
     const user = await prisma.user.findUnique({where: {email}})
     if (!user) {
-        return { error: "Email teu kapanggih!!" 
+        return { error: "Email tidak terdaftar." 
         }
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password)
     if (!isPasswordValid) {
-        return { error: "Password salah manggg!!" 
+        return { error: "Kata sandi yang Anda masukkan salah." 
         }
     }
 
     const isMacth = await bcrypt.compare(password, user.password)
     if (!isMacth) {
-        return { error: "Email atawa password salah manggg!!" 
+        return { error: "Email atau kata sandi yang Anda masukkan salah." 
         }
     }
 
