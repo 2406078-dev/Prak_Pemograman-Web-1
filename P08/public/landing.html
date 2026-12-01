@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiss | Creative Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0A2472;
+      --white: #FFFFFF;
+      --nav-inactive: rgba(255, 255, 255, 0.28);
+      --cookie-bg: #000000;
+      --cookie-secondary: #778DA9;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--white);
+      scrollbar-width: none;
+    }
+    body {
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::-webkit-scrollbar {
+      display: none;
+    }
+    .font-serif {
+      font-family: "Playfair Display", serif;
+    }
+    .font-script {
+      font-family: "Lobster", cursive;
+    }
+    .text-nav-inactive {
+      color: var(--nav-inactive);
+    }
+    /* Menu fade mask top & bottom */
+    .menu-mask {
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+    }
+    .menu-item {
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity, color;
+    }
+    .cookie-bar {
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cookie-bar.dismissed {
+      opacity: 0;
+      transform: translateY(120%);
+      pointer-events: none;
+    }
+    @media (max-width: 768px) {
+      .menu-text {
+        font-size: 2.2rem !important;
+      }
+      .desktop-anchor {
+        display: none;
+      }
+      .mobile-header {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body class="relative selection:bg-white selection:text-black">
+
+  <!-- Desktop layout -->
+  <div class="desktop-anchor relative w-full h-full overflow-hidden">
+    <!-- Left Anchor: emblem icon vertically aligned with active menu -->
+    <div class="absolute left-4 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center">
+      <div class="w-10 h-10 rounded-full border border-white/30 flex items-center justify-center text-white text-[10px] uppercase tracking-widest font-sans font-bold bg-white/10 backdrop-blur-sm shadow-lg">
+        <span class="relative top-[1px]">K</span>
+        <svg class="w-3 h-3 absolute right-0 bottom-0 -mr-1 -mb-1 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5L6 17" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Main Navigation Wheel (vertical drum carousel) -->
+    <div class="absolute left-12 top-1/2 -translate-y-1/2 z-10 w-[280px] menu-mask">
+      <div id="menuWrapper" class="flex flex-col items-start gap-11 translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <!-- menu items injected by JS -->
+      </div>
+    </div>
+
+    <!-- Right Anchor: GET IN TOUCH + Brand logo -->
+    <div class="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex items-center gap-8">
+      <a href="#" class="get-in-touch font-sans text-[0.75rem] uppercase font-bold tracking-[0.08em] text-white hover:opacity-70 transition-opacity cursor-pointer">
+        GET IN TOUCH
+      </a>
+      <div class="font-script text-[3rem] font-bold text-white leading-none">Kiss</div>
+    </div>
+  </div>
+
+  <!-- Mobile header layout -->
+  <div class="mobile-header hidden md:flex absolute top-0 left-0 right-0 z-20 px-6 py-4 flex items-center justify-between">
+    <div class="font-script text-[1.5rem] font-bold text-white">Kiss</div>
+    <a href="#" class="font-sans text-[0.75rem] uppercase font-bold tracking-[0.08em] text-white/80 hover:text-white transition-opacity cursor-pointer">GET IN TOUCH</a>
+  </div>
+
+  <!-- Bottom floating cookie bar -->
+  <div id="cookieBar" class="cookie-bar absolute bottom-[2.5rem] left-1/2 -translate-x-1/2 bg-[#000000] border border-white/10 text-white px-6 py-3 text-sm font-sans w-[560px] h-[56px] flex items-center justify-between rounded-none z-50">
+    <p class="text-white leading-relaxed">We use cookies to understand how you use our site.</p>
+    <div class="flex gap-4 items-center">
+      <button id="acceptCookies" class="font-sans font-bold text-white hover:underline transition-opacity cursor-pointer">ACCEPT</button>
+      <button id="customiseCookies" class="font-sans font-bold text-[#778DA9] hover:text-white transition-colors cursor-pointer">CUSTOMISE</button>
+    </div>
+  </div>
+
+  <script>
+    const items = ["Selected Work", "Watch film", "What We Do", "Our Studio"];
+    let activeIndex = 0;
+    const menuWrapper = document.getElementById("menuWrapper");
+    const itemHeight = 130;
+
+    function createMenu() {
+      menuWrapper.innerHTML = items.map((item, i) => {
+        const isActive = i === activeIndex;
+        return `
+          <div data-index="${i}" class="menu-item w-full flex items-center justify-start gap-3 cursor-pointer select-none h-20
+            ${isActive ? "text-white opacity-100 pl-[40px] pr-4" : "text-nav-inactive opacity-28 pl-0 pr-0"}
+            font-serif text-[4rem] leading-none tracking-[-0.02em]"
+            onclick="setActive(${i})">
+            <span class="menu-text">${item}</span>
+            ${isActive ? '<span class="text-xs font-sans font-bold text-white/60 uppercase tracking-widest">&#9660;</span>' : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setActive(index) {
+      activeIndex = ((index % items.length) + items.length) % items.length;
+      const offset = activeIndex * itemHeight;
+      menuWrapper.style.transform = `translateY(-${offset}px)`;
+      updateClasses();
+    }
+
+    function updateClasses() {
+      const children = menuWrapper.children;
+      for (let i = 0; i < children.length; i++) {
+        const isActive = i === activeIndex;
+        const el = children[i];
+        if (isActive) {
+          el.className = `menu-item w-full flex items-center justify-start gap-3 cursor-pointer select-none h-20 text-white opacity-100 pl-[40px] pr-4 font-serif text-[4rem] leading-none tracking-[-0.02em] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`;
+          el.innerHTML = `<span class="menu-text">${items[i]}</span><span class="text-xs font-sans font-bold text-white/60 uppercase tracking-widest">&#9660;</span>`;
+        } else {
+          el.className = `menu-item w-full flex items-center justify-start gap-3 cursor-pointer select-none h-20 text-nav-inactive opacity-28 pl-0 pr-0 font-serif text-[4rem] leading-none tracking-[-0.02em] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`;
+          el.innerHTML = `<span class="menu-text">${items[i]}</span>`;
+        }
+      }
+    }
+
+    // Mouse wheel navigation (infinite loop)
+    let wheelPending = false;
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) < 25) return;
+        e.preventDefault();
+        if (wheelPending) return;
+        wheelPending = true;
+        setTimeout(() => {
+          wheelPending = false;
+        }, 150);
+        if (e.deltaY > 0) setActive(activeIndex + 1);
+        else setActive(activeIndex - 1);
+      },
+      { passive: false }
+    );
+
+    // Keyboard arrow navigation
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActive(activeIndex + 1);
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActive(activeIndex - 1);
+      }
+    });
+
+    // Cookie banner dismiss with fade-out
+    document.getElementById("acceptCookies").addEventListener("click", () => {
+      const bar = document.getElementById("cookieBar");
+      bar.classList.add("dismissed");
+    });
+
+    // Init
+    createMenu();
+  </script>
+</body>
+</html>
